@@ -3,6 +3,7 @@
 % required packages
 \RequirePackage{etoolbox}
 \RequirePackage{tikz}
+\RequirePackage{pgfpages}
 \RequirePackage{listings}
 \RequirePackage{graphicx}
 \RequirePackage{geometry}
@@ -11,44 +12,70 @@
 \RequirePackage{animate}
 \RequirePackage{xcolor}
 \RequirePackage{ifplatform}
+\RequirePackage{ifxetex}
+\makeatletter
 
 % --- package options ---
 % language options
 \newcommand{\tocStr}{Table of Contents}
-\newcommand{\qaStr}{\textsl{Thank you for listening! \\ Your feedback will be highly appreciated!}}
+\newcommand{\qaStr}{{\slshape Thank you for listening!\par Your feedback will be highly appreciated!}}
+\newcommand{\subsectionPageLabel}{Section \thesection.\thesubsection}
+\newcommand{\referencesStr}{References}
+\newif\ifcollegebeamer@zh
+\newif\ifcollegebeamer@texifier
+\newif\ifcollegebeamer@cjkfallback
+\collegebeamer@texifierfalse
+\collegebeamer@cjkfallbackfalse
 
-\DeclareOption{en}{
-    \renewcommand{\tocStr}{Table of Contents}
-    \renewcommand{\qaStr}{\textsl{Thank you for listening! \\ Your feedback will be highly appreciated!}}
+\newcommand{\collegebeamer@setlang@en}{%
+    \renewcommand{\tocStr}{Table of Contents}%
+    \renewcommand{\qaStr}{{\slshape Thank you for listening!\par Your feedback will be highly appreciated!}}%
+    \renewcommand{\subsectionPageLabel}{Section \thesection.\thesubsection}%
+    \renewcommand{\referencesStr}{References}%
 }
 
-\newif\ifcollegebeamer@zh
+\newcommand{\collegebeamer@setlang@zh}{%
+    \renewcommand{\tocStr}{目录}%
+    \renewcommand{\qaStr}{\textbf{感谢您的聆听和反馈}}%
+    \renewcommand{\subsectionPageLabel}{第 \thesection.\thesubsection 节}%
+    \renewcommand{\referencesStr}{参考文献}%
+}
+
+\newcommand{\collegebeamer@setcjkfontwithfallback}[4]{%
+    \IfFontExistsTF{#1}{#4{#1}}{%
+        \IfFontExistsTF{#2}{#4{#2}}{%
+            \IfFontExistsTF{#3}{#4{#3}}{%
+                \PackageWarning{collegeBeamer}{Could not find #1, #2, or #3. Using the engine default CJK font instead.}%
+            }%
+        }%
+    }%
+}
+
+\newcommand{\collegebeamer@setxecjkfonts}{%
+    \ifwindows
+        \collegebeamer@setcjkfontwithfallback{SimSun}{NSimSun}{FandolSong-Regular}{\setCJKmainfont}%
+        \collegebeamer@setcjkfontwithfallback{Microsoft YaHei}{SimHei}{FandolHei-Regular}{\setCJKsansfont}%
+        \collegebeamer@setcjkfontwithfallback{KaiTi}{FangSong}{FandolFang-Regular}{\setCJKmonofont}%
+    \else
+        \iflinux
+            \collegebeamer@setcjkfontwithfallback{FandolSong-Regular}{Noto Serif CJK SC}{Source Han Serif SC}{\setCJKmainfont}%
+            \collegebeamer@setcjkfontwithfallback{FandolHei-Regular}{Noto Sans CJK SC}{Source Han Sans SC}{\setCJKsansfont}%
+            \collegebeamer@setcjkfontwithfallback{FandolFang-Regular}{Noto Sans Mono CJK SC}{Source Han Mono SC}{\setCJKmonofont}%
+        \else
+            \collegebeamer@setcjkfontwithfallback{Songti SC}{STSong}{FandolSong-Regular}{\setCJKmainfont}%
+            \collegebeamer@setcjkfontwithfallback{PingFang SC}{Heiti SC}{FandolHei-Regular}{\setCJKsansfont}%
+            \collegebeamer@setcjkfontwithfallback{STFangsong}{Songti SC}{FandolFang-Regular}{\setCJKmonofont}%
+        \fi
+    \fi
+}
+
+\DeclareOption{en}{
+    \collegebeamer@zhfalse
+}
 
 % Chinese option
 \DeclareOption{zh}{%
-  \collegebeamer@zhtrue
-  \AtEndOfPackage{%
-    \RequirePackage{ifxetex}
-    \RequirePackage{xeCJK}
-    
-    % os specific font setting
-    \ifwindows
-        \setCJKmainfont{SimSun}
-    \fi
-    \ifmacosx
-        \setCJKmainfont{Songti SC}
-    \fi
-    \iflinux
-        \setCJKmainfont{Noto Serif CJK SC}
-    \fi
-
-    \renewcommand{\tocStr}{目录}
-    \renewcommand{\qaStr}{\textbf{感谢您的聆听和反馈}}
-    \ifxetex
-    \else
-      \PackageError{collegeBeamer}{请使用 XeLaTeX 编译此模板！}{}
-    \fi
-  }
+    \collegebeamer@zhtrue
 }
 
 % school theme (only BNBU kept)
@@ -56,37 +83,100 @@
 \newcommand{\colorlogoPath}{src/BNBU/color-logo}
 \newcommand{\translogoPath}{src/BNBU/trans-logo}
 \newcommand{\backgroundPath}{src/BNBU/background.png}
-\newcommand{\logowidth}{0.09\paperwidth} % default logo width
-\newcommand{\logohshift}{0.06\textwidth} % default logo horizontal shift
-\newcommand{\backgroundshift}{0pt} % default background horizontal shift
-\providecommand{\logocolorbg}{translogo} % default logo when using color background
-\newcommand{\titleboxshift}{0pt} % default title box extra right shift
-\newcommand{\frametitleleftskip}{2cm} % default frame title left skip
+\newcommand{\logowidth}{0.22\paperwidth}
+\newcommand{\logohshift}{0.00\textwidth}
+\newcommand{\backgroundshift}{0.35\paperwidth}
+\providecommand{\logocolorbg}{colorlogo}
+\newcommand{\frametitleleftskip}{4cm}
 \newif\ifcollegebeamer@progressbar
 \newif\ifcbloadphysics
 \newif\ifcbloadsiunitx
+\newif\ifcbloadbiblatex
 \newif\ifcbcodelinenumbers
+\newif\ifcbmathops
+\newif\ifcbtocnumbered
+\newif\ifcbtocbox
+\newif\ifcbsectionpages
+\newif\ifcbsubsectionpages
+\newif\ifcbautoframesubtitle
 \collegebeamer@progressbarfalse
 \cbloadphysicsfalse
 \cbloadsiunitxfalse
+\cbloadbiblatexfalse
 \cbcodelinenumberstrue
+\cbmathopsfalse
+\cbtocnumberedfalse
+\cbtocboxfalse
+\cbsectionpagesfalse
+\cbsubsectionpagesfalse
+\cbautoframesubtitlefalse
 
-\DeclareOption{bnbu}{
-  \renewcommand{\maincolorRGB}{44, 101, 159}  % the theme's main color in RGB
-  \renewcommand{\colorlogoPath}{src/BNBU/color-logo}  % path to the logo image with background color (extension resolved per driver)
-  \renewcommand{\translogoPath}{src/BNBU/trans-logo}  % path to the logo image with transparent background (extension resolved per driver)
-  \renewcommand{\backgroundPath}{src/BNBU/background.png}  % path to the background image
-  \renewcommand{\logowidth}{0.22\paperwidth}  % enlarge BNBU logo a bit
-  \renewcommand{\logohshift}{0.00\textwidth}  % pull logo further left to avoid overlap
-  \renewcommand{\backgroundshift}{0.35\paperwidth}  % move BNBU cover background further right
-  \renewcommand{\frametitleleftskip}{4cm}  % add more left padding to keep frame titles clear of the long logo
-  \renewcommand{\logocolorbg}{colorlogo}  % use colored logo on color background for visibility
+\newcommand{\collegebeamer@applybnbu}{%
+  \renewcommand{\maincolorRGB}{44, 101, 159}%
+  \renewcommand{\colorlogoPath}{src/BNBU/color-logo}%
+  \renewcommand{\translogoPath}{src/BNBU/trans-logo}%
+  \renewcommand{\backgroundPath}{src/BNBU/background.png}%
+  \renewcommand{\logowidth}{0.22\paperwidth}%
+  \renewcommand{\logohshift}{0.00\textwidth}%
+  \renewcommand{\backgroundshift}{0.35\paperwidth}%
+  \renewcommand{\frametitleleftskip}{4cm}%
+  \renewcommand{\logocolorbg}{colorlogo}%
 }
+\DeclareOption{bnbu}{\collegebeamer@applybnbu}
 \DeclareOption{progressbar}{\collegebeamer@progressbartrue}
 \DeclareOption{physics}{\cbloadphysicstrue}
 \DeclareOption{siunitx}{\cbloadsiunitxtrue}
+\DeclareOption{biblatex}{\cbloadbiblatextrue}
+\DeclareOption{mathops}{\cbmathopstrue}
+\DeclareOption{texifier}{\collegebeamer@texifiertrue}
+\DeclareOption{sectionpages}{\cbsectionpagestrue}
+\DeclareOption{subsectionpages}{\cbsubsectionpagestrue}
+\DeclareOption{autoframesubtitle}{\cbautoframesubtitletrue}
 
 \ProcessOptions\relax
+
+\newcommand{\collegebeamer@detectcjkfallback}{%
+  \collegebeamer@cjkfallbackfalse
+  \ifcollegebeamer@texifier
+    \collegebeamer@cjkfallbacktrue
+  \fi
+  \@ifundefined{Gin@driver}{}{%
+    \edef\collegebeamer@graphicdriver{\Gin@driver}%
+    \ifdefstring{\collegebeamer@graphicdriver}{texpadtex.def}{\collegebeamer@cjkfallbacktrue}{}%
+  }%
+  \@ifundefined{Hy@driver}{}{%
+    \edef\collegebeamer@hyperdriver{\Hy@driver}%
+    \ifdefstring{\collegebeamer@hyperdriver}{htexpadtex.def}{\collegebeamer@cjkfallbacktrue}{}%
+  }%
+  \@ifundefined{pgfsysdriver}{}{%
+    \edef\collegebeamer@pgfdriver{\pgfsysdriver}%
+    \ifdefstring{\collegebeamer@pgfdriver}{pgfsys-texpadtex.def}{\collegebeamer@cjkfallbacktrue}{}%
+  }%
+}
+
+\AtEndOfPackage{%
+  \collegebeamer@setlang@en
+  \ifcollegebeamer@zh
+    \ifxetex
+      \RequirePackage{xeCJK}
+      \collegebeamer@setxecjkfonts
+      \collegebeamer@setlang@zh
+    \else
+      \collegebeamer@detectcjkfallback
+      \ifcollegebeamer@cjkfallback
+        \RequirePackage{CJKutf8}
+        \AtBeginDocument{%
+          \hypersetup{bookmarks=false}%
+          \begin{CJK*}{UTF8}{gbsn}%
+          \collegebeamer@setlang@zh
+        }%
+        \AtEndDocument{\end{CJK*}}
+      \else
+        \PackageError{collegeBeamer}{Chinese mode is supported with XeLaTeX or Texifier's built-in TexpadTeX. Compile with XeLaTeX on Overleaf, or keep using Texifier/TexpadTeX locally.}{}%
+      \fi
+    \fi
+  \fi
+}
 
 % --- typeset & elements settings ---
 % force 16:9 aspect ratio
@@ -142,7 +232,9 @@
   \fi
   \ifcbloadphysics\RequirePackage{physics}\fi
   \ifcbloadsiunitx\RequirePackage{siunitx}\sisetup{detect-all=true}\fi
+  \ifcbloadbiblatex\RequirePackage{biblatex}\fi
 }
+\makeatother
 
 \setbeamerfont{subtitle}{series=\mdseries, size=\normalsize}
 \setbeamerfont{author}{size=\normalsize}
@@ -155,12 +247,20 @@
 % no navigation symbols
 \setbeamertemplate{navigation symbols}{}
 
+% public toggles
+\newcommand{\enablesectionpages}{\cbsectionpagestrue}
+\newcommand{\disablesectionpages}{\cbsectionpagesfalse}
+\newcommand{\enablesubsectionpages}{\cbsubsectionpagestrue}
+\newcommand{\disablesubsectionpages}{\cbsubsectionpagesfalse}
+\newcommand{\enableframesubtitle}{\cbautoframesubtitletrue}
+\newcommand{\disableframesubtitle}{\cbautoframesubtitlefalse}
+
 \makeatletter
 % footline, progress, and custom info
 \newcommand{\@footinfo}{}
 \newcommand{\cb@addfootinfo}[1]{%
   \ifstrempty{#1}{}{%
-    \ifstrempty{\@footinfo}{}{\g@addto@macro\@footinfo{ • }}%
+    \ifstrempty{\@footinfo}{}{\g@addto@macro\@footinfo{\ \textbullet\ }}%
     \g@addto@macro\@footinfo{#1}}}
 \newcommand{\setfootinfo}[3]{%
   \def\@footinfo{}%
@@ -185,7 +285,7 @@
 \setbeamercolor{progress inner}{bg=maincolor}
 \newcommand{\enableprogressbar}{\collegebeamer@progressbartrue}
 \newcommand{\disableprogressbar}{\collegebeamer@progressbarfalse}
-\setbeamertemplate{footline}{%
+\newcommand{\cb@defaultfootline}{%
   \ifcollegebeamer@progressbar
     \cb@progressbar
   \fi
@@ -193,8 +293,8 @@
     \usebeamerfont{footline}%
     \ifstrempty{\@footinfo}{}{\@footinfo\hfill}%
     \insertframenumber/\inserttotalframenumber
-  \end{beamercolorbox}
-}
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{\cb@defaultfootline}
 \newcommand{\footlinecolor}[1]{%
     \ifstrempty{#1}{%
         \setbeamercolor{footline}{bg=}
@@ -217,17 +317,35 @@
 \setbeamertemplate{itemize subsubitem}{\ensuremath{\circ}}
 
 % table of contents
-\setbeamertemplate{section in toc}{$\blacktriangleright$~\inserttocsection}  % section name format
-\setbeamertemplate{subsection in toc}{$\triangleright$~\inserttocsubsection}  % show subsection
+\makeatletter
+\newcommand{\cb@tocbullet}{$\blacktriangleright$}
+\newcommand{\cb@tocsubbullet}{$\triangleright$}
+\newcommand{\cb@tocsectiontext}{\ifcbtocnumbered\inserttocsectionnumber.\ \fi\inserttocsection}
+\newcommand{\cb@tocsubsectiontext}{\ifcbtocnumbered\inserttocsectionnumber.\inserttocsubsectionnumber\ \fi\inserttocsubsection}
+\newcommand{\cb@tocsectionentry}{\cb@tocbullet~\cb@tocsectiontext}
+\newcommand{\cb@tocsubsectionentry}{\cb@tocsubbullet~\cb@tocsubsectiontext}
+\newcommand{\cb@tocbox}[2]{%
+  \ifcbtocbox
+    \begin{beamercolorbox}[wd=\linewidth,rounded=true,dp=0.4ex,leftskip=0.6em]{#1}#2\end{beamercolorbox}%
+  \else
+    #2%
+  \fi}
+\setbeamertemplate{section in toc}{\cb@tocbox{section in toc}{\cb@tocsectionentry}}  % section name format
+\setbeamertemplate{section in toc shaded}{\cb@tocbox{section in toc shaded}{\cb@tocsectionentry}}  % shaded (non-current)
+\setbeamertemplate{subsection in toc}{\cb@tocbox{subsection in toc}{\cb@tocsubsectionentry}}  % show subsection
+\setbeamertemplate{subsection in toc shaded}{\cb@tocbox{subsection in toc shaded}{\cb@tocsubsectionentry}}  % shaded
 \setbeamercolor{section in toc}{parent=structure}
 \setbeamerfont{section in toc}{series=\bfseries}
-\setbeamercolor{section in toc shaded}{fg=structure.fg!1!white}
+\setbeamercolor{section in toc shaded}{fg=structure.fg!80!white}
 \setbeamercolor{subsection in toc}{parent=structure}
-\setbeamercolor{subsection in toc shaded}{fg=structure.fg!0!white}
+\setbeamercolor{subsection in toc shaded}{fg=structure.fg!65!white}
 \newcommand{\settochighlight}[1]{%
   \ifstrequal{#1}{bold}{\setbeamerfont{section in toc}{series=\bfseries}}{}%
   \ifstrequal{#1}{color}{\setbeamercolor{section in toc}{fg=maincolor}}{}%
   \ifstrequal{#1}{both}{\setbeamerfont{section in toc}{series=\bfseries}\setbeamercolor{section in toc}{fg=maincolor}}{}}
+\newcommand{\settocnumbering}[1]{\ifstrequal{#1}{true}{\cbtocnumberedtrue}{\cbtocnumberedfalse}}
+\newcommand{\settocbox}[1]{\ifstrequal{#1}{true}{\cbtocboxtrue}{\cbtocboxfalse}}
+\makeatother
 
 % code bolck setting
 \definecolor{codegreen}{RGB}{101,218,120}
@@ -264,13 +382,84 @@
 \lstset{style=mystyle}
 \cbapplycodelinenumbers
 
-% --- section & frame setting ---
-% subsection
-\newcommand{\strsubsec}{Section \thesection.\thesubsection}
+% layout density (compact/normal)
+\newcommand{\layoutdensity}[1]{%
+  \ifstrequal{#1}{compact}{%
+    \linespread{0.97}%
+    \setlength{\parskip}{2pt}%
+    \setlength{\parsep}{2pt}%
+    \setlength{\itemsep}{2pt}%
+  }{}%
+  \ifstrequal{#1}{normal}{%
+    \linespread{1.0}%
+    \setlength{\parskip}{4pt}%
+    \setlength{\parsep}{4pt}%
+    \setlength{\itemsep}{4pt}%
+  }{}%
+}
 
+% notes visibility helpers
+\newcommand{\shownotes}{\setbeameroption{show notes}}
+\newcommand{\hidenotes}{\setbeameroption{hide notes}}
+\newcommand{\shownotesonly}{\setbeameroption{show only notes}}
+\newcommand{\shownotesonsecondscreen}[1][right]{\setbeameroption{show notes on second screen=#1}}
+\newcommand{\shownotesonright}{\shownotesonsecondscreen[right]}
+\newcommand{\shownotesonleft}{\shownotesonsecondscreen[left]}
+\setbeamercolor{note title}{fg=maincolor}
+\setbeamertemplate{note page}{%
+  \vspace*{0.5em}%
+  \insertslideintonotes{0.40}%
+  \vspace{0.8em}%
+  {\usebeamercolor[fg]{note title}\bfseries\insertframetitle\hfill\insertframenumber/\inserttotalframenumber\par}%
+  \vspace{0.5em}%
+  \begingroup
+    \small
+    \setlength{\parskip}{0.45em}%
+    \insertnote
+  \endgroup
+}
+
+% math operators (opt-in)
+\AtEndOfPackage{%
+  \ifcbmathops
+    \DeclareMathOperator{\E}{\mathbb{E}}
+    \DeclareMathOperator{\Var}{Var}
+    \DeclareMathOperator{\Cov}{Cov}
+    \DeclareMathOperator{\diag}{diag}
+    \DeclareMathOperator{\argmin}{arg\,min}
+    \DeclareMathOperator{\argmax}{arg\,max}
+    \DeclareMathOperator{\sgn}{sgn}
+    \newcommand{\indep}{\mathrel{\perp\mspace{-10mu}\perp}}
+    \newcommand{\diff}{\mathrm{d}}
+    \newcommand{\unit}[1]{\,\mathrm{#1}}
+    \newcommand{\degrees}{^{\circ}}
+  \fi}
+
+% appendix mode
+\makeatletter
+\newcommand{\cbappendixmode}{%
+  \appendix
+  \disableprogressbar
+  \setbeamertemplate{footline}{}%
+  \setbeamercolor{title}{fg=gray}
+  \setbeamercolor{frametitle}{fg=gray}
+  \setbeamercolor{structure}{fg=gray}
+}
+\newcommand{\cbendappendixmode}{%
+  \enableprogressbar
+  \setbeamertemplate{footline}{\cb@defaultfootline}
+  \setbeamercolor{title}{fg=maincolor}
+  \setbeamercolor{frametitle}{fg=maincolor}
+  \setbeamercolor{structure}{fg=maincolor}
+}
+\@ifundefined{appendixmode}{\let\appendixmode\cbappendixmode}{}%
+\@ifundefined{endappendixmode}{\let\endappendixmode\cbendappendixmode}{}%
+\makeatother
+
+% --- section & frame setting ---
 % presents subtitle on each frame
 \makeatletter
-    \pretocmd\beamer@checkframetitle{\framesubtitle{\thesection \, \secname}}
+    \pretocmd\beamer@checkframetitle{\ifcbautoframesubtitle\framesubtitle{\secname}\fi}{}{}
 \makeatother
 
 % avoid numbering of frames that are breaked into multiply slides
@@ -279,26 +468,30 @@
 % section page with the current section highlighted
 \AtBeginSection[]
 {
-    \begingroup
-    \setbeamertemplate{footline}{}
-    \themecolor{colorbg}
-    \begin{frame}{\tocStr}
-        \tableofcontents[currentsection]
-    \end{frame}
-    \endgroup
+    \ifcbsectionpages
+        \begingroup
+        \setbeamertemplate{footline}{}
+        \themecolor{colorbg}
+        \begin{frame}{\tocStr}
+            \tableofcontents[currentsection]
+        \end{frame}
+        \endgroup
+    \fi
 }
 
 % subsection title page
 \AtBeginSubsection[]
 {
-    \begin{frame}{\,}{\thesection \, \secname}
-        \fontfamily{ptm}\selectfont
-        \centering\textsl{\textbf{\textcolor{maincolor}{
-            \large Section \thesection.\thesubsection
-            \vskip15pt
-            \LARGE \subsecname
-        }}}
-    \end{frame}
+    \ifcbsubsectionpages
+        \begin{frame}{\,}{\thesection \, \secname}
+            \fontfamily{ptm}\selectfont
+            \centering\textsl{\textbf{\textcolor{maincolor}{
+                \large \subsectionPageLabel
+                \vskip15pt
+                \LARGE \subsecname
+            }}}
+        \end{frame}
+    \fi
 }
 
 % --- page elements ---
@@ -306,7 +499,7 @@
 \setbeamertemplate{frametitle}{
     \vspace*{-3.5ex}
     \begin{beamercolorbox}[leftskip=\frametitleleftskip, wd=\textwidth]{frametitle}
-    \usebeamerfont{frametitle}\insertframetitle\\
+    \usebeamerfont{frametitle}\insertframetitle\par
     \usebeamerfont{framesubtitle}\insertframesubtitle
     \end{beamercolorbox}
 }
@@ -315,9 +508,9 @@
 \setbeamertemplate{title page}{
     \hspace{-12mm}  % pull back the box in an inelegant way - but it works!
     \begin{beamercolorbox}[wd=0.9\textwidth, sep=10pt, leftskip=8mm]{title}
-        {\usebeamerfont{title}\inserttitle}\\
-        \vskip5pt{\usebeamerfont{subtitle}\insertsubtitle}\\
-        \vskip5pt{\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor}\\
+        {\usebeamerfont{title}\inserttitle}\par
+        \vskip5pt{\usebeamerfont{subtitle}\insertsubtitle}\par
+        \vskip5pt{\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor}\par
         \vskip5pt{\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate}
     \end{beamercolorbox}
 }
@@ -335,6 +528,15 @@
 }
 
 % Q&A page
+\newcommand{\cbqatitle}{Q\&A}
+\newcommand{\cbqatext}{\qaStr}
+\newcommand{\cbqaimage}{}
+\newcommand{\cbqaimagewidth}{0.24\textwidth}
+\newcommand{\setqatitle}[1]{\renewcommand{\cbqatitle}{#1}}
+\newcommand{\setqatext}[1]{\renewcommand{\cbqatext}{#1}}
+\newcommand{\setqaimage}[1]{\renewcommand{\cbqaimage}{#1}}
+\newcommand{\setqaimagewidth}[1]{\renewcommand{\cbqaimagewidth}{#1}}
+\newcommand{\clearqaimage}{\renewcommand{\cbqaimage}{}}
 \newcommand{\QApage}{
     \begingroup
         \setbeamertemplate{footline}{}
@@ -342,27 +544,36 @@
         
         \begin{frame}{}
             \centering
-            \begin{minipage}{\textwidth}
-                \usebeamercolor[fg]{normal text}
-                \centering
-                \Huge $$\mathcal Q \& \mathcal A$$
-                \Large \qaStr
-            \end{minipage}
+            \vspace*{0.10\paperheight}
+            {\usebeamercolor[fg]{normal text}\usebeamerfont{title}\fontsize{26}{30}\selectfont \cbqatitle\par}
+            \vspace{1.2em}
+            \ifdefempty{\cbqatext}{}{{\usebeamercolor[fg]{normal text}\Large \cbqatext\par}}
+            \ifdefempty{\cbqaimage}{}{
+                \vspace{1.6em}
+                \includegraphics[width=\cbqaimagewidth]{\cbqaimage}\par
+            }
         \end{frame}
     \endgroup
 }
 
 % bibliography page
 \newcommand{\bibliographpage}{
-    \section{References}
-
-    \begingroup
-    \themecolor{colorbg}
-    \begin{frame}[allowframebreaks]{References}{\,}
-        \tiny
-        \printbibliography[heading=none]
-    \end{frame}
-\endgroup
+    \ifcbloadbiblatex
+        \ifcsdef{printbibliography}{%
+            \section{\referencesStr}
+            \begingroup
+            \themecolor{colorbg}
+            \begin{frame}[allowframebreaks]{\referencesStr}{\,}
+                \tiny
+                \printbibliography[heading=none]
+            \end{frame}
+            \endgroup
+        }{%
+            \PackageError{collegeBeamer}{The biblatex option is enabled, but \string\printbibliography\space is unavailable. Check your biblatex setup and make sure \string\addbibresource\space is configured.}{}%
+        }%
+    \else
+        \PackageError{collegeBeamer}{\string\bibliographpage\space requires the biblatex option. Use \string\usepackage[bnbu,<lang>,biblatex]{collegeBeamer} and add \string\addbibresource{...} in the preamble.}{}%
+    \fi
 }
 
 % --- commands ---

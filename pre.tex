@@ -1,14 +1,42 @@
 
 \documentclass{beamer}
 % === collegeBeamer.sty options  ===
-% [bnbu]   % Beijing Normal-Hong Kong Baptist University（BNBU）
+% This template only supports BNBU.
+% [bnbu]   % BNBU theme alias; optional but kept for compatibility
 % --- Language Options ---
 % [en]     % English
-% [zh]     % Chinese, automatically loads xeCJK and Chinese fonts, pls compile with XeLaTeX %
+% [zh]     % Chinese mode for mixed Chinese/English slides
+%          % Overleaf: compile with XeLaTeX
+%          % Texifier: the built-in TexpadTeX engine is supported automatically
+%          % Recommended usage: \usepackage[bnbu,zh]{collegeBeamer}
+%          % Legacy fallback: \usepackage[bnbu,zh,texifier]{collegeBeamer}
+% --- Optional Feature Flags ---
+% [sectionpages]      % Enable automatic section divider pages
+% [subsectionpages]   % Enable automatic subsection divider pages
+% [autoframesubtitle] % Show current section name as frame subtitle
+% [progressbar]       % Enable progress bar in the footline
+% [biblatex]          % Enable \bibliographpage (remember to add \addbibresource{...})
 \usepackage[bnbu,en]{collegeBeamer}
 \makeatletter
 \renewcommand{\@makelogo}{translogo}
 \makeatother
+% Optional runtime toggles:
+% \enablesectionpages
+% \enablesubsectionpages
+% \enableframesubtitle
+% \shownotes                  % Append note pages after slides
+% \shownotesonly              % Output note pages only
+% \shownotesonsecondscreen    % Put notes on a second screen (default: right; viewer support required)
+% \shownotesonleft            % Put notes on a second screen (left)
+% \shownotesonright           % Put notes on a second screen (right)
+%
+% Optional Q&A page helpers:
+% \setqatitle{Q\&A}
+% \setqatext{Thank you for listening!}
+% \setqaimage{src/wechat.jpg}
+% \setqaimagewidth{0.24\textwidth}
+% \clearqaimage
+
 % meta-eats
 \title{Beijing Normal-Hong Kong Baptist University Beamer Template}
 \subtitle{Using \LaTeX\ to prepare slides}
@@ -37,6 +65,46 @@
             \item Beamer has also a detailed \bhref{http://www.ctan.org/tex-archive/macros/latex/contrib/beamer/doc/beameruserguide.pdf}{user manual}
             \item Here we will present only the most basic features to get you up to speed
         \end{itemize}
+    \end{frame}
+    
+    \begin{frame}[fragile]{Presenter notes}
+
+        \begin{itemize}
+            \item \verb|\shownotes| Append notes pages after the slides
+            \item \verb|\shownotesonly| Output speaker notes only
+            \item \verb|\shownotesonsecondscreen[right]| Use a second screen presenter layout if your PDF viewer supports it
+            \item \verb|\hidenotes| Hide notes again
+        \end{itemize}
+        \begin{block}{Usage Example}
+            \begin{lstlisting}[language=TeX]
+% global display notes
+\shownotes
+
+% Output manuscript version only
+\shownotesonly
+
+% Presenter view on a second screen
+\shownotesonsecondscreen[right]
+
+% Hide notes, return to normal presentation version
+\hidenotes\end{lstlisting}
+        \end{block}
+    \end{frame}
+
+    \begin{frame}[fragile]{Notes Example}
+        \begin{itemize}
+            \item This slide has a speaker note attached to it
+            \item In normal mode, the note is hidden
+            \item Switch to \verb|\shownotes| or \verb|\shownotesonsecondscreen| to view it
+        \end{itemize}
+        \note{
+            Suggested speaking points:
+            \begin{itemize}
+                \item First explain why this slide matters before reading the bullets.
+                \item Then give one concrete example from your own project or presentation.
+                \item End with a short transition into the next slide.
+            \end{itemize}
+        }
     \end{frame}
     
     \begin{frame}{Beamer vs. PowerPoint}
@@ -119,11 +187,11 @@
 \usepackage{graphicx}
 % ...
 \includegraphics
-[width=\textwidth]{gallery/img.jpg}\end{lstlisting}
+[width=\textwidth]{src/BNBU/sample-image.jpg}\end{lstlisting}
                     \end{block}
                 \end{column}
                 \begin{column}{0.3\textwidth}
-                    \vskip5pt\includegraphics[width=\textwidth]{gallery/img.jpg}
+                    \vskip5pt\includegraphics[width=\textwidth]{src/BNBU/sample-image.jpg}
                 \end{column}
             \end{columns}
         \end{frame}
