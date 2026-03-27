@@ -24,6 +24,10 @@
 % \enablesectionpages
 % \enablesubsectionpages
 % \enableframesubtitle
+% Export an audience PDF by default.
+% Uncomment the next line when you want a presenter-version PDF:
+\presentermode[right]
+%
 % \shownotes                  % Append note pages after slides
 % \shownotesonly              % Output note pages only
 % \shownotesonsecondscreen    % Put notes on a second screen (default: right; viewer support required)
@@ -74,6 +78,7 @@
             \item \verb|\shownotesonly| Output speaker notes only
             \item \verb|\shownotesonsecondscreen[right]| Use a second screen presenter layout if your PDF viewer supports it
             \item \verb|\hidenotes| Hide notes again
+            \item \verb|\presentermode[right]| Quick one-line toggle for presenter exports
         \end{itemize}
         \begin{block}{Usage Example}
             \begin{lstlisting}[language=TeX]
@@ -93,9 +98,9 @@
 
     \begin{frame}[fragile]{Notes Example}
         \begin{itemize}
-            \item This slide has a speaker note attached to it
-            \item In normal mode, the note is hidden
-            \item Switch to \verb|\shownotes| or \verb|\shownotesonsecondscreen| to view it
+            \item This slide has a speaker note attached to it with \verb|\note{...}|
+            \item By itself, \verb|\note| does not put notes into the PDF output
+            \item Recompile after uncommenting \verb|\presentermode[right]| to export the presenter version
         \end{itemize}
         \note{
             Suggested speaking points:

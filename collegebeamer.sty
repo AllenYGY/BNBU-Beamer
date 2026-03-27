@@ -21,24 +21,32 @@
 \newcommand{\qaStr}{{\slshape Thank you for listening!\par Your feedback will be highly appreciated!}}
 \newcommand{\subsectionPageLabel}{Section \thesection.\thesubsection}
 \newcommand{\referencesStr}{References}
+\newcommand{\notePageMeta}{Slide \insertframenumber/\inserttotalframenumber}
 \newif\ifcollegebeamer@zh
+\newif\ifcbzhnotes
 \newif\ifcollegebeamer@texifier
 \newif\ifcollegebeamer@cjkfallback
 \collegebeamer@texifierfalse
 \collegebeamer@cjkfallbackfalse
 
 \newcommand{\collegebeamer@setlang@en}{%
+    \cbzhnotesfalse
     \renewcommand{\tocStr}{Table of Contents}%
     \renewcommand{\qaStr}{{\slshape Thank you for listening!\par Your feedback will be highly appreciated!}}%
     \renewcommand{\subsectionPageLabel}{Section \thesection.\thesubsection}%
     \renewcommand{\referencesStr}{References}%
+    \renewcommand{\notePageMeta}{Slide \insertframenumber/\inserttotalframenumber}%
+}
+
+\newcommand{\collegebeamer@loadzhstrings}{%
+    \InputIfFileExists{collegebeamer-zh-strings.tex}{}{%
+        \PackageWarning{collegeBeamer}{Could not find collegebeamer-zh-strings.tex. Falling back to English interface strings.}%
+    }%
 }
 
 \newcommand{\collegebeamer@setlang@zh}{%
-    \renewcommand{\tocStr}{目录}%
-    \renewcommand{\qaStr}{\textbf{感谢您的聆听和反馈}}%
-    \renewcommand{\subsectionPageLabel}{第 \thesection.\thesubsection 节}%
-    \renewcommand{\referencesStr}{参考文献}%
+    \cbzhnotestrue
+    \collegebeamer@loadzhstrings
 }
 
 \newcommand{\collegebeamer@setcjkfontwithfallback}[4]{%
@@ -85,7 +93,7 @@
 \newcommand{\backgroundPath}{src/BNBU/background.png}
 \newcommand{\logowidth}{0.22\paperwidth}
 \newcommand{\logohshift}{0.00\textwidth}
-\newcommand{\backgroundshift}{0.35\paperwidth}
+\newcommand{\backgroundshift}{0pt}
 \providecommand{\logocolorbg}{colorlogo}
 \newcommand{\frametitleleftskip}{4cm}
 \newif\ifcollegebeamer@progressbar
@@ -118,7 +126,7 @@
   \renewcommand{\backgroundPath}{src/BNBU/background.png}%
   \renewcommand{\logowidth}{0.22\paperwidth}%
   \renewcommand{\logohshift}{0.00\textwidth}%
-  \renewcommand{\backgroundshift}{0.35\paperwidth}%
+  \renewcommand{\backgroundshift}{0pt}%
   \renewcommand{\frametitleleftskip}{4cm}%
   \renewcommand{\logocolorbg}{colorlogo}%
 }
@@ -192,6 +200,12 @@
 \pgfdeclareimage[width=\logowidth]{colorlogo}{\colorlogoPath}
 \pgfdeclareimage[width=\logowidth]{translogo}{\translogoPath}
 \newcommand{\@makelogo}{colorlogo}
+\newsavebox{\cbtitlebackgroundbox}
+\newdimen\cbtitlebackgroundwidth
+\newcommand{\cbpreparetitlebackground}{%
+  \sbox{\cbtitlebackgroundbox}{\includegraphics[height=\paperheight]{\backgroundPath}}%
+  \cbtitlebackgroundwidth=\wd\cbtitlebackgroundbox
+}
 
 \setbeamertemplate{headline}{\hspace{\logohshift}\pgfuseimage{\@makelogo}} % put the logo in each slide's top left area
 
@@ -405,19 +419,66 @@
 \newcommand{\shownotesonsecondscreen}[1][right]{\setbeameroption{show notes on second screen=#1}}
 \newcommand{\shownotesonright}{\shownotesonsecondscreen[right]}
 \newcommand{\shownotesonleft}{\shownotesonsecondscreen[left]}
+\newcommand{\presentermode}[1][right]{\shownotesonsecondscreen[#1]}
+\newcommand{\audiencemode}{\hidenotes}
+\newcommand{\notespdfmode}{\shownotes}
+\newcommand{\notesonlymode}{\shownotesonly}
 \setbeamercolor{note title}{fg=maincolor}
-\setbeamertemplate{note page}{%
-  \vspace*{0.5em}%
-  \insertslideintonotes{0.40}%
-  \vspace{0.8em}%
-  {\usebeamercolor[fg]{note title}\bfseries\insertframetitle\hfill\insertframenumber/\inserttotalframenumber\par}%
-  \vspace{0.5em}%
+\setbeamercolor{note meta}{fg=gray}
+\newcommand{\cbnotepagelabel}{%
+  \ifcsname thispdfpagelabel\endcsname
+    \thispdfpagelabel{notes:\insertframenumber}%
+  \fi
+}
+\newcommand{\cbnotepagezh}{%
+  \vspace*{0.25em}%
+  \noindent
+  {\usebeamercolor[fg]{note title}\fontsize{15pt}{20pt}\selectfont \insertframetitle\par}%
+  \vspace{0.1em}%
+  {\usebeamercolor[fg]{note meta}\fontsize{9.5pt}{13pt}\selectfont \notePageMeta\par}%
+  \vspace{0.65em}%
+  \par\noindent
   \begingroup
-    \small
+    \raggedright
+    \fontsize{12.5pt}{18pt}\selectfont
     \setlength{\parskip}{0.45em}%
+    \setlength{\parsep}{0.25em}%
+    \setlength{\itemsep}{0.3em}%
+    \setlength{\leftmargini}{1.35em}%
+    \setlength{\leftmarginii}{1.15em}%
+    \setlength{\labelsep}{0.4em}%
     \insertnote
   \endgroup
 }
+\newcommand{\cbnotepageen}{%
+  \vspace*{0.2em}%
+  \noindent
+  {\usebeamercolor[fg]{note title}\bfseries\fontsize{13.5pt}{17pt}\selectfont \insertframetitle\par}%
+  \vspace{0.05em}%
+  {\usebeamercolor[fg]{note meta}\fontsize{8.8pt}{11.5pt}\selectfont \notePageMeta\par}%
+  \vspace{0.5em}%
+  \par\noindent
+  \begingroup
+    \raggedright
+    \fontsize{10.5pt}{13.5pt}\selectfont
+    \setlength{\parskip}{0.22em}%
+    \setlength{\parsep}{0.12em}%
+    \setlength{\itemsep}{0.15em}%
+    \setlength{\leftmargini}{1.1em}%
+    \setlength{\leftmarginii}{0.95em}%
+    \setlength{\labelsep}{0.35em}%
+    \insertnote
+  \endgroup
+}
+\newcommand{\cbnotepagetemplate}{%
+  \cbnotepagelabel
+  \ifcbzhnotes
+    \cbnotepagezh
+  \else
+    \cbnotepageen
+  \fi
+}
+\setbeamertemplate{note page}{\cbnotepagetemplate}
 
 % math operators (opt-in)
 \AtEndOfPackage{%
@@ -518,8 +579,9 @@
 \renewcommand{\maketitle}{
     \begingroup
         \setbeamertemplate{footline}{}
+        \cbpreparetitlebackground
         \setbeamertemplate{background}{
-          \hspace*{\backgroundshift}\includegraphics[height=\paperheight]{\backgroundPath}
+          \hspace*{\dimexpr\paperwidth-\cbtitlebackgroundwidth+\backgroundshift\relax}\usebox{\cbtitlebackgroundbox}
         }
         \begin{frame}
             \titlepage

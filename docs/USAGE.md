@@ -18,8 +18,7 @@ This template is now a BNBU-only template. It is not intended to be a multi-scho
 ### 2. Texifier
 
 - Use the built-in `TexpadTeX`
-- The same Chinese source should work without changing package options
-- Legacy fallback is still supported:
+- Recommended Chinese entry:
 
 ```tex
 \usepackage[bnbu,zh,texifier]{collegeBeamer}
@@ -146,6 +145,10 @@ The template exposes beamer notes helpers and a simple notes page style.
 \shownotesonleft
 \shownotesonright
 \hidenotes
+\presentermode[right]
+\audiencemode
+\notespdfmode
+\notesonlymode
 ```
 
 ### Writing Notes
@@ -162,12 +165,16 @@ Add notes inside a frame with standard beamer syntax:
 \end{frame}
 ```
 
+For a simple export toggle, keep `\presentermode[right]` commented out in the preamble for the audience version, and uncomment that one line when you want the presenter version.
+Place that line after `\usepackage{collegeBeamer}` and before `\begin{document}`.
+
 ### What the Template Provides
 
-- slide thumbnail on the note page
 - frame title
 - page number
-- note body
+- language-aware compact note layout tuned for Pympress
+- no embedded slide thumbnail by default
+- `notes:<framenumber>` page labels on standalone note pages for viewer auto-detection
 
 ### Important Limitation
 
@@ -176,7 +183,6 @@ The template can generate note pages and second-screen layouts in the PDF output
 Practical viewer choices:
 
 - Pympress
-- pdfpc
 
 ## Asset Layout
 
@@ -186,6 +192,8 @@ BNBU assets live in [src/BNBU](../src/BNBU):
 - `color-logo.*`
 - `trans-logo.*`
 - `sample-image.jpg`
+
+The title-page background is scaled to `height=\paperheight` and automatically aligned so its right edge stays flush with the page's right edge by default.
 
 ## Example Files
 

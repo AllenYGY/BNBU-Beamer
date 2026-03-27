@@ -7,10 +7,16 @@ This template is designed for:
 - Overleaf with `XeLaTeX`
 - Texifier with the built-in `TexpadTeX`
 
-Chinese slides should use:
+Chinese slides on Overleaf should use:
 
 ```tex
 \usepackage[bnbu,zh]{collegeBeamer}
+```
+
+Chinese slides on Texifier should use:
+
+```tex
+\usepackage[bnbu,zh,texifier]{collegeBeamer}
 ```
 
 English slides should use:
@@ -24,6 +30,7 @@ English slides should use:
 ## Features
 
 - BNBU logo, colors, and cover background built in
+- Cover background on the title page auto-aligned to the right page edge
 - Chinese and English template strings
 - Texifier Chinese fallback for `TexpadTeX`
 - Optional progress bar footline
@@ -45,6 +52,7 @@ Minimal Chinese example:
 ```tex
 \documentclass{beamer}
 \usepackage[bnbu,zh]{collegeBeamer}
+% \presentermode[right] % uncomment for presenter export
 
 \title{标题}
 \author{Your Name}
@@ -76,8 +84,7 @@ Minimal Chinese example:
 ### Texifier
 
 - Typesetter: built-in `TexpadTeX`
-- Chinese mode can use the same source as Overleaf
-- Legacy fallback still works:
+- Recommended Chinese entry:
 
 ```tex
 \usepackage[bnbu,zh,texifier]{collegeBeamer}
@@ -125,8 +132,17 @@ The template exposes beamer notes helpers:
 - `\shownotesonleft`
 - `\shownotesonright`
 - `\hidenotes`
+- `\presentermode[right]`
+- `\audiencemode`
+- `\notespdfmode`
+- `\notesonlymode`
 
 These commands control PDF output/layout. Whether you get a true presenter console depends on the PDF viewer.
+The default note-page layout is tuned for Pympress: Chinese notes use a compact readable layout, English notes use a denser layout, and the embedded slide thumbnail is omitted because the presenter view already shows the slide separately.
+Standalone note pages are labeled as `notes:<framenumber>` so tools such as Pympress can auto-detect them more reliably.
+
+For version switching, keep `\presentermode[right]` commented out when exporting the audience PDF, and uncomment that single line when exporting the presenter PDF.
+Place the toggle after `\usepackage{collegeBeamer}` and before `\begin{document}`.
 
 ## Assets
 
