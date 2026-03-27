@@ -37,8 +37,8 @@ English slides should use:
 
 Use the included examples:
 
-- [pre.tex](/Users/allenygy/TexSpace/BNBU-beamer/pre.tex): English feature demo
-- [slides.tex](/Users/allenygy/TexSpace/BNBU-beamer/slides.tex): Chinese sharing deck
+- [pre.tex](pre.tex): English feature demo
+- [pre-zh.tex](pre-zh.tex): Public Chinese demo deck
 
 Minimal Chinese example:
 
@@ -130,7 +130,7 @@ These commands control PDF output/layout. Whether you get a true presenter conso
 
 ## Assets
 
-BNBU assets are stored in [src/BNBU](/Users/allenygy/TexSpace/BNBU-beamer/src/BNBU):
+BNBU assets are stored in [src/BNBU](src/BNBU):
 
 - logo files
 - cover background
@@ -138,4 +138,4 @@ BNBU assets are stored in [src/BNBU](/Users/allenygy/TexSpace/BNBU-beamer/src/BN
 
 ## More Documentation
 
-See [docs/USAGE.md](/Users/allenygy/TexSpace/BNBU-beamer/docs/USAGE.md) for detailed usage notes.
+See [docs/USAGE.md](docs/USAGE.md) for detailed usage notes.

@@ -180,7 +180,7 @@ Practical viewer choices:
 
 ## Asset Layout
 
-BNBU assets live in [src/BNBU](/Users/allenygy/TexSpace/BNBU-beamer/src/BNBU):
+BNBU assets live in [src/BNBU](../src/BNBU):
 
 - `background.png`
 - `color-logo.*`
@@ -189,8 +189,9 @@ BNBU assets live in [src/BNBU](/Users/allenygy/TexSpace/BNBU-beamer/src/BNBU):
 
 ## Example Files
 
-- [pre.tex](/Users/allenygy/TexSpace/BNBU-beamer/pre.tex): English feature demo
-- [slides.tex](/Users/allenygy/TexSpace/BNBU-beamer/slides.tex): Local Chinese sharing deck, currently ignored from git
+- [pre.tex](../pre.tex): English feature demo
+- [pre-zh.tex](../pre-zh.tex): Public Chinese demo deck
+- [slides.tex](../slides.tex): Local private working deck, currently ignored from git
 
 ## Known Practical Notes
 
